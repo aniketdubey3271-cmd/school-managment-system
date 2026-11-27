@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -19,8 +20,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sms.admin.ClassAdminService;
+import com.sms.admin.ClassForm;
 import com.sms.admin.StudentAdminService;
+import com.sms.admin.StudentForm;
 import com.sms.admin.TeacherAdminService;
+import com.sms.admin.TeacherForm;
 import com.sms.announcement.AnnouncementForm;
 import com.sms.announcement.AnnouncementService;
 import com.sms.api.ApiModels.AnnouncementInfo;
@@ -45,8 +49,7 @@ import com.sms.school.Student;
 import jakarta.validation.Valid;
 
 /**
- * Admin views for the app: school data (read-only), announcements, reports and PDFs.
- * Adding and editing people, classes and subjects stays on the website.
+ * Admin views and management for the mobile app: school data, announcements, reports and PDFs.
  */
 @RestController
 @RequestMapping("/api/v1/admin")
@@ -60,6 +63,9 @@ public class ApiAdminController {
 
     public record ClassDetail(ClassRef schoolClass, TeacherRef classTeacher, List<ClassStudent> students,
                               List<TeachingInfo> subjectTeachers) {
+    }
+
+    public record SubjectUpdate(String name) {
     }
 
     private final StudentAdminService students;
@@ -101,6 +107,12 @@ public class ApiAdminController {
         return StudentInfo.from(students.get(id));
     }
 
+    @PutMapping("/students/{id}")
+    public StudentInfo updateStudent(@PathVariable Long id, @Valid @RequestBody StudentForm form) {
+        students.update(id, form);
+        return StudentInfo.from(students.get(id));
+    }
+
     @GetMapping("/teachers")
     public List<TeacherInfo> teachers() {
         return teachers.findAll().stream().map(TeacherInfo::from).toList();
@@ -108,6 +120,12 @@ public class ApiAdminController {
 
     @GetMapping("/teachers/{id}")
     public TeacherInfo teacher(@PathVariable Long id) {
+        return TeacherInfo.from(teachers.get(id));
+    }
+
+    @PutMapping("/teachers/{id}")
+    public TeacherInfo updateTeacher(@PathVariable Long id, @Valid @RequestBody TeacherForm form) {
+        teachers.update(id, form);
         return TeacherInfo.from(teachers.get(id));
     }
 
@@ -127,9 +145,32 @@ public class ApiAdminController {
                 classes.assignmentsFor(c).stream().map(TeachingInfo::from).toList());
     }
 
+    @GetMapping("/classes/{id}/edit")
+    public ClassForm classForm(@PathVariable Long id) {
+        return ClassForm.from(classes.getClass(id));
+    }
+
+    @PutMapping("/classes/{id}")
+    public ClassSummary updateClass(@PathVariable Long id, @Valid @RequestBody ClassForm form) {
+        classes.updateClass(id, form);
+        SchoolClass updated = classes.getClass(id);
+        return new ClassSummary(ClassRef.from(updated), TeacherRef.from(updated.getClassTeacher()),
+                classes.countStudents(updated));
+    }
+
     @GetMapping("/subjects")
     public List<SubjectRef> subjects() {
         return classes.findAllSubjects().stream().map(SubjectRef::from).toList();
+    }
+
+    @GetMapping("/subjects/{id}")
+    public SubjectRef subject(@PathVariable Long id) {
+        return SubjectRef.from(classes.getSubject(id));
+    }
+
+    @PutMapping("/subjects/{id}")
+    public SubjectRef updateSubject(@PathVariable Long id, @Valid @RequestBody SubjectUpdate form) {
+        return SubjectRef.from(classes.updateSubject(id, form.name()));
     }
 
     // ---- announcements ----

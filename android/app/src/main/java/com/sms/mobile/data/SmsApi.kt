@@ -154,14 +154,38 @@ interface SmsApi {
     @GET("api/v1/admin/students/{id}")
     suspend fun adminStudent(@Path("id") id: Long): StudentInfo
 
+    @PUT("api/v1/admin/students/{id}")
+    suspend fun updateAdminStudent(@Path("id") id: Long, @Body body: AdminStudentUpdate): StudentInfo
+
     @GET("api/v1/admin/teachers")
     suspend fun adminTeachers(): List<TeacherInfo>
+
+    @GET("api/v1/admin/teachers/{id}")
+    suspend fun adminTeacher(@Path("id") id: Long): TeacherInfo
+
+    @PUT("api/v1/admin/teachers/{id}")
+    suspend fun updateAdminTeacher(@Path("id") id: Long, @Body body: AdminTeacherUpdate): TeacherInfo
 
     @GET("api/v1/admin/classes")
     suspend fun adminClasses(): List<ClassSummary>
 
     @GET("api/v1/admin/classes/{id}")
     suspend fun adminClass(@Path("id") id: Long): ClassDetail
+
+    @GET("api/v1/admin/classes/{id}/edit")
+    suspend fun adminClassEdit(@Path("id") id: Long): ClassEditInfo
+
+    @PUT("api/v1/admin/classes/{id}")
+    suspend fun updateAdminClass(@Path("id") id: Long, @Body body: AdminClassUpdate): ClassSummary
+
+    @GET("api/v1/admin/subjects")
+    suspend fun adminSubjects(): List<Ref>
+
+    @GET("api/v1/admin/subjects/{id}")
+    suspend fun adminSubject(@Path("id") id: Long): Ref
+
+    @PUT("api/v1/admin/subjects/{id}")
+    suspend fun updateAdminSubject(@Path("id") id: Long, @Body body: AdminSubjectUpdate): Ref
 
     @GET("api/v1/admin/announcements")
     suspend fun adminAnnouncements(): List<Announcement>

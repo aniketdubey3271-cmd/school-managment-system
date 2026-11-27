@@ -109,9 +109,9 @@ The Android app (in `android/`) uses a JSON API under `/api/v1`, served by the s
 | Any signed-in user | `GET me`, `POST me/password` (returns a new token pair) |
 | Student | `GET student/dashboard`, `profile`, `attendance`, `grades`, `announcements`, `assignments`, `assignments/{id}`; `POST student/assignments/{id}/submission` (multipart field `file`); `GET student/assignments/{id}/submission/file`, `student/report-card`, `student/id-card` |
 | Teacher | `GET teacher/classes`, `teacher/teaching`, `teacher/classes/{id}/students`, `teacher/classes/{id}/report`; `GET`/`PUT teacher/classes/{id}/attendance`; `GET`/`PUT teacher/classes/{id}/subjects/{subjectId}/grades`; `GET`/`POST teacher/assignments`; `GET`/`PUT`/`DELETE teacher/assignments/{id}`; `GET teacher/assignments/{id}/submissions/{submissionId}/file`; `GET`/`POST teacher/announcements`, `DELETE teacher/announcements/{id}` |
-| Admin | `GET admin/overview`, `admin/students`, `admin/students/{id}`, `admin/teachers`, `admin/teachers/{id}`, `admin/classes`, `admin/classes/{id}`, `admin/subjects`; `GET`/`POST admin/announcements`, `DELETE admin/announcements/{id}`; `GET admin/reports/attendance`, `admin/reports/classes/{id}`; `GET admin/students/{id}/report-card`, `admin/students/{id}/id-card` |
+| Admin | `GET admin/overview`, `admin/students`, `admin/students/{id}`, `admin/teachers`, `admin/teachers/{id}`, `admin/classes`, `admin/classes/{id}`, `admin/subjects`, `admin/subjects/{id}`; `PUT admin/students/{id}`, `admin/teachers/{id}`, `admin/classes/{id}`, `admin/subjects/{id}`; `GET`/`POST admin/announcements`, `DELETE admin/announcements/{id}`; `GET admin/reports/attendance`, `admin/reports/classes/{id}`; `GET admin/students/{id}/report-card`, `admin/students/{id}/id-card` |
 
-Adding and editing students, teachers, classes and subjects stays on the website. Access rules are the same as the website's: for example, only the class teacher marks attendance, and only a subject's teacher enters its marks.
+Administrators can edit existing students, teachers, classes and subjects in the Android app. Creating those records remains on the website. Access rules are the same as the website's: for example, only the class teacher marks attendance, and only a subject's teacher enters its marks.
 
 **Errors** always have this shape:
 

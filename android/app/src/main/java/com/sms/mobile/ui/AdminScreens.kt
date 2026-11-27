@@ -27,6 +27,7 @@ private const val CLASSES = "a/classes"
 private const val NOTICES = "a/notices"
 private const val TEACHERS = "a/teachers"
 private const val REPORTS = "a/reports"
+private const val SUBJECTS = "a/subjects"
 
 val AdminTabs = listOf(
     NavTab(HOME, "Overview", Icons.Default.Home),
@@ -52,9 +53,14 @@ fun NavGraphBuilder.adminGraph() {
         )
     }
     composable(TEACHERS) { AdminTeachersScreen() }
+    composable(SUBJECTS) { AdminSubjectsScreen() }
     composable(REPORTS) { SchoolAttendanceScreen() }
     screen("a/student/{id}", "id") { AdminStudentScreen(it.long("id")) }
     screen("a/class/{id}", "id") { AdminClassScreen(it.long("id")) }
+    screen("a/student/{id}/edit", "id") { AdminStudentEditScreen(it.long("id")) }
+    screen("a/teacher/{id}/edit", "id") { AdminTeacherEditScreen(it.long("id")) }
+    screen("a/class/{id}/edit", "id") { AdminClassEditScreen(it.long("id")) }
+    screen("a/subject/{id}/edit", "id") { AdminSubjectEditScreen(it.long("id")) }
     screen("a/class/{id}/report", "id") {
         val classId = it.long("id")
         val api = LocalShell.current.api
@@ -82,9 +88,10 @@ private fun AdminHomeScreen() {
                     StatCard("Subjects", o.subjects.toString(), Modifier.weight(1f))
                 }
                 ListCard("Teachers", "Everyone who teaches, with their subjects", onClick = { shell.open(TEACHERS) })
+                ListCard("Subjects", "Review and edit school subjects", onClick = { shell.open(SUBJECTS) })
                 ListCard("Attendance report", "Attendance for every class over a date range", onClick = { shell.open(REPORTS) })
                 Text(
-                    "Adding or editing students, teachers, classes and subjects is done on the website.",
+                    "Open a student, teacher, class, or subject to edit its details.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -158,6 +165,10 @@ private fun AdminStudentScreen(id: Long) {
                     InfoRow("Email", s.email)
                     InfoRow("Account", if (s.enabled) "Active" else "Disabled")
                 }
+                OutlinedButton(
+                    onClick = { shell.open("a/student/$id/edit") },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Edit student") }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(
                         onClick = { actions.run { openDownload(context, shell.api.adminReportCard(id), "report-card-${s.username}.pdf") } },
@@ -188,6 +199,8 @@ private fun AdminTeachersScreen() {
                     ListCard(
                         title = t.name + if (t.enabled) "" else " (disabled)",
                         subtitle = listOfNotNull(t.subjectSpecialization, t.contact, t.email).joinToString(" · "),
+                        trailing = "Edit",
+                        onClick = { shell.open("a/teacher/${t.id}/edit") },
                     )
                 }
             }
@@ -232,6 +245,12 @@ private fun AdminClassScreen(id: Long) {
                     }
                 }
                 item {
+                    OutlinedButton(
+                        onClick = { shell.open("a/class/$id/edit") },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Edit class") }
+                }
+                item {
                     Button(onClick = { shell.open("a/class/$id/report") }, modifier = Modifier.fillMaxWidth()) {
                         Text("Class report")
                     }
@@ -240,7 +259,11 @@ private fun AdminClassScreen(id: Long) {
                 if (c.subjectTeachers.isEmpty()) item { EmptyState("No subjects assigned yet.") }
                 // Keys must be unique across the whole list, so each kind of row gets a prefix.
                 items(c.subjectTeachers, key = { "teaching-${it.id}" }) { t ->
-                    ListCard(title = t.subject.name, subtitle = t.teacher?.name ?: "-")
+                    ListCard(
+                        title = t.subject.name,
+                        subtitle = t.teacher?.name ?: "-",
+                        onClick = { shell.open("a/subject/${t.subject.id}/edit") },
+                    )
                 }
                 item { SectionTitle("Students") }
                 if (c.students.isEmpty()) item { EmptyState("No students in this class yet.") }

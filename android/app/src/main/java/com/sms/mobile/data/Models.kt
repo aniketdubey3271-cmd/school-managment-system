@@ -205,6 +205,35 @@ data class AdminOverview(val students: Long, val teachers: Long, val classes: Lo
 
 data class ClassSummary(val schoolClass: Ref, val classTeacher: Ref?, val studentCount: Long)
 
+data class ClassEditInfo(val id: Long?, val className: String, val section: String, val classTeacherId: Long?)
+
+data class AdminStudentUpdate(
+    val username: String,
+    val email: String,
+    val password: String?,
+    val name: String,
+    val rollNo: String,
+    val classId: Long,
+    val dob: String?,
+    val address: String?,
+    val parentContact: String?,
+    val enabled: Boolean,
+)
+
+data class AdminTeacherUpdate(
+    val username: String,
+    val email: String,
+    val password: String?,
+    val name: String,
+    val subjectSpecialization: String?,
+    val contact: String?,
+    val enabled: Boolean,
+)
+
+data class AdminClassUpdate(val className: String, val section: String, val classTeacherId: Long?)
+
+data class AdminSubjectUpdate(val name: String)
+
 data class ClassDetail(
     val schoolClass: Ref,
     val classTeacher: Ref?,

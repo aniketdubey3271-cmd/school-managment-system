@@ -47,18 +47,37 @@ private fun LoginScreen(client: ApiClient, onSignup: () -> Unit) {
         }
     }
 
-    Scaffold { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Spacer(Modifier.height(32.dp))
-            Text(
-                "STUDENT MANAGEMENT SYSTEM",
-                style = MaterialTheme.typography.labelLarge,
+            Surface(
+                shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.primary,
-            )
-            Text("Sign in to your portal", style = MaterialTheme.typography.headlineMedium)
+                tonalElevation = 3.dp,
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        "STUDENT MANAGEMENT SYSTEM",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f),
+                    )
+                    Text(
+                        "Sign in to your portal",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                    Text(
+                        "Your school account, all in one place.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
+                    )
+                }
+            }
             Text(
                 "Use your school account to continue.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -84,7 +103,7 @@ private fun LoginScreen(client: ApiClient, onSignup: () -> Unit) {
             Button(
                 onClick = { signIn() },
                 enabled = !actions.busy && login.isNotBlank() && password.isNotBlank(),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(54.dp),
             ) {
                 if (actions.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Sign in")
             }

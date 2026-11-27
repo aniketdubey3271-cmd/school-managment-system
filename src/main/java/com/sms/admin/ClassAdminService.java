@@ -101,6 +101,11 @@ public class ClassAdminService {
         return subjects.findAllByOrderByNameAsc();
     }
 
+    @Transactional(readOnly = true)
+    public Subject getSubject(Long id) {
+        return subjects.findById(id).orElseThrow(() -> new NotFoundException("Subject"));
+    }
+
     public void createSubject(String name) {
         String trimmed = name == null ? "" : name.trim();
         if (trimmed.isEmpty() || trimmed.length() > 100) {
@@ -110,6 +115,21 @@ public class ClassAdminService {
             throw new FormException("Subject " + trimmed + " already exists");
         }
         subjects.save(new Subject(trimmed));
+    }
+
+    public Subject updateSubject(Long id, String name) {
+        Subject subject = getSubject(id);
+        String trimmed = name == null ? "" : name.trim();
+        if (trimmed.isEmpty() || trimmed.length() > 100) {
+            throw new FormException("Subject name must be 1 to 100 characters");
+        }
+        boolean duplicate = subjects.findAllByOrderByNameAsc().stream()
+                .anyMatch(other -> !other.getId().equals(id) && other.getName().equalsIgnoreCase(trimmed));
+        if (duplicate) {
+            throw new FormException("Subject " + trimmed + " already exists");
+        }
+        subject.setName(trimmed);
+        return subject;
     }
 
     /** Throws InUseException if the subject is assigned or graded. */
